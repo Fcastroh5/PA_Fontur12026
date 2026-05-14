@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Análisis de Satisfacción · Asistencia Técnica FONTUR · I Trimestre 2026</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Nunito+Sans:wght@300;400;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root{
+    --navy:#16243d;       /* azul oscuro institucional */
+    --navy-2:#1e3a5f;
+    --sky:#1ca9e8;        /* azul cyan principal */
+    --sky-deep:#0d8ecf;
+    --slate:#475569;
+    --mist:#94a3b8;
+    --paper:#ffffff;
+    --bg:#eef2f6;
+    --line:#e3e9f0;
+    --soft:#f5f8fb;
+    --green:#22b07d;
+    --amber:#f5a623;
+    --red:#e8503a;
+    --gold:#f6c544;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Nunito Sans',sans-serif;background:var(--bg);color:var(--navy);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  h1,h2,h3,h4,.display{font-family:'Poppins',sans-serif}
+
+  /* ───────── TOP BAR (solo web) ───────── */
+  .topbar{position:sticky;top:0;z-index:50;background:var(--navy);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:.85rem 1.6rem;box-shadow:0 2px 14px rgba(22,36,61,.25)}
+  .topbar .brand{display:flex;align-items:center;gap:.7rem;font-family:'Poppins';font-weight:700;font-size:1rem;letter-spacing:-.2px}
+  .topbar .brand .dot{width:10px;height:26px;background:var(--sky);border-radius:3px;display:inline-block}
+  .topbar .actions{display:flex;gap:.6rem;align-items:center}
+  .tb-btn{font-family:'Poppins';font-weight:600;font-size:.78rem;padding:.5rem 1.05rem;border-radius:7px;border:none;cursor:pointer;transition:.18s;display:flex;align-items:center;gap:.4rem}
+  .tb-btn.primary{background:var(--sky);color:#fff}
+  .tb-btn.primary:hover{background:var(--sky-deep)}
+  .tb-btn.ghost{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.22)}
+  .tb-btn.ghost:hover{background:rgba(255,255,255,.2)}
+  .tb-btn.pdf{background:var(--green);color:#fff}
+  .tb-btn.pdf:hover{filter:brightness(1.08)}
+
+  /* ───────── FILTROS (solo web, modo interactivo) ───────── */
+  .filters{background:var(--paper);border-bottom:1px solid var(--line);padding:.9rem 1.6rem;display:flex;gap:1.1rem;flex-wrap:wrap;align-items:flex-end}
+  .fg{display:flex;flex-direction:column;gap:.28rem}
+  .fg label{font-family:'Poppins';font-size:.66rem;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--mist)}
+  .fg select{font-family:'Nunito Sans';font-size:.82rem;color:var(--slate);padding:.42rem .8rem;border:1.4px solid var(--line);border-radius:7px;background:#fff;cursor:pointer;outline:none;min-width:190px}
+  .fg select:focus{border-color:var(--sky)}
+  .f-reset{font-family:'Poppins';font-weight:600;font-size:.74rem;padding:.45rem .9rem;border:none;border-radius:7px;background:var(--soft);color:var(--slate);cursor:pointer}
+  .f-tag{margin-left:auto;font-size:.78rem;color:var(--mist);align-self:center}
+  .f-tag b{color:var(--sky);font-family:'Poppins'}
+
+  /* ───────── LIENZO DE DIAPOSITIVAS ───────── */
+  .deck{max-width:1180px;margin:1.6rem auto;padding:0 1.2rem 3rem}
+  .slide{
+    background:var(--paper);border-radius:14px;margin-bottom:1.4rem;
+    box-shadow:0 4px 22px rgba(22,36,61,.07);border:1px solid var(--line);
+    padding:2.6rem 2.8rem;position:relative;overflow:hidden;min-height:auto;
+  }
+  .slide.dark{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .slide.dark h2,.slide.dark h3{color:#fff}
+
+  /* encabezado de slide con barrita lateral */
+  .slide-h{display:flex;align-items:center;gap:.85rem;margin-bottom:1.9rem}
+  .slide-h .bar{width:7px;height:34px;background:var(--sky);border-radius:4px;flex-shrink:0}
+  .slide-h h2{font-size:1.62rem;font-weight:700;letter-spacing:-.4px;color:var(--navy)}
+  .slide.dark .slide-h h2{color:#fff}
+
+  .kicker{font-family:'Poppins';font-size:.74rem;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--sky)}
+
+  /* ───── PORTADA ───── */
+  .cover{text-align:center;padding:4.2rem 2.8rem 4rem}
+  .cover .circle{position:absolute;width:340px;height:340px;border-radius:50%;background:#e8f4fc;right:-90px;top:-110px;z-index:0}
+  .cover > *{position:relative;z-index:1}
+  .cover h1{font-size:2.85rem;font-weight:800;line-height:1.12;margin:.7rem auto .4rem;color:var(--navy);max-width:780px}
+  .cover .rule{width:74px;height:5px;background:var(--sky);border-radius:3px;margin:1.4rem auto}
+  .cover .sub{font-size:1.12rem;color:var(--slate);font-weight:400}
+  .cover .prep{font-size:.92rem;color:var(--mist);margin-top:1.7rem}
+
+  /* ───── KPIs grandes (slide 2) ───── */
+  .kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem;margin:1rem 0 .4rem}
+  .kpi-box{background:var(--soft);border:1px solid var(--line);border-radius:13px;padding:2.1rem 1rem;text-align:center}
+  .kpi-box .v{font-family:'Poppins';font-weight:700;font-size:3rem;color:var(--sky);line-height:1}
+  .kpi-box .l{font-family:'Poppins';font-size:.82rem;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--slate);margin-top:.55rem}
+  .note{text-align:center;font-style:italic;color:var(--mist);font-size:.92rem;margin-top:1.5rem}
+  .note::before{content:"* "}
+
+  /* ───── slide 3: distribución tipo proponente ───── */
+  .split{display:grid;grid-template-columns:1fr 360px;gap:2.4rem;align-items:center}
+  .barlist{display:flex;flex-direction:column;gap:1.35rem}
+  .barlist .item .top{display:flex;justify-content:space-between;font-family:'Poppins';font-weight:600;font-size:.95rem;margin-bottom:.42rem;color:var(--navy)}
+  .barlist .item .top .pct{color:var(--navy)}
+  .track{background:#eef3f8;border-radius:6px;height:30px;position:relative;overflow:hidden}
+  .fill{height:100%;border-radius:6px;display:flex;align-items:center;justify-content:flex-end;padding-right:.7rem;color:#fff;font-size:.74rem;font-weight:700;font-family:'Poppins';white-space:nowrap;transition:width .9s cubic-bezier(.16,1,.3,1)}
+  .fill.c1{background:var(--sky)}
+  .fill.c2{background:#64748b}
+  .fill.c3{background:#a8bccf}
+  .fill.c4{background:#cdd9e4}
+  .donut-card{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:1.7rem 1.4rem;text-align:center}
+  .donut-card h4{font-family:'Poppins';font-weight:700;font-size:1.05rem;margin-bottom:1rem;color:var(--navy)}
+
+  /* ───── slide 4: fases ───── */
+  .phase-hero{background:var(--navy);color:#fff;border-radius:14px;padding:2rem 1.9rem;display:flex;flex-direction:column;justify-content:center}
+  .phase-hero .ph-t{font-family:'Poppins';font-weight:700;color:var(--sky);font-size:1.15rem;margin-bottom:.7rem}
+  .phase-hero .ph-d{font-size:.94rem;line-height:1.5;color:#c7d2de}
+  .phase-hero .ph-big{font-family:'Poppins';font-weight:800;font-size:4.2rem;margin-top:.6rem;line-height:1}
+
+  /* ───── slide 5: competencias técnicas ───── */
+  .comp-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem}
+  .comp-card{background:var(--soft);border:1px solid var(--line);border-radius:13px;padding:1.7rem 1rem;text-align:center}
+  .comp-card .ic{font-size:1.7rem;margin-bottom:.5rem}
+  .comp-card .v{font-family:'Poppins';font-weight:700;font-size:2rem;color:var(--sky);line-height:1}
+  .comp-card .l{font-family:'Poppins';font-size:.74rem;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--slate);margin-top:.45rem}
+  .analysis-box{background:#eaf6fd;border-left:5px solid var(--sky);border-radius:0 10px 10px 0;padding:1.1rem 1.35rem;margin-top:1.5rem;font-size:.92rem;line-height:1.6;color:var(--slate)}
+  .analysis-box b{color:var(--navy);font-family:'Poppins'}
+
+  /* ───── slide 6: áreas de mejora ───── */
+  .improve-list{display:flex;flex-direction:column;gap:1.3rem}
+  .improve-list .row{display:flex;gap:.85rem;align-items:flex-start}
+  .improve-list .row .ic{font-size:1.05rem;flex-shrink:0;margin-top:.1rem}
+  .improve-list .row .tx{font-size:.94rem;line-height:1.5;color:var(--slate)}
+  .improve-list .row .tx b{font-family:'Poppins';color:var(--navy)}
+  .priority-card{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:1.7rem 1.5rem}
+  .priority-card h4{font-family:'Poppins';font-weight:700;font-size:1.05rem;margin-bottom:1.1rem;color:var(--navy)}
+  .prio-bar{border-radius:7px;padding:.55rem .9rem;color:#fff;font-family:'Poppins';font-weight:600;font-size:.82rem;margin-bottom:.6rem;text-align:right}
+
+  /* ───── slide 7: voces / feedback ───── */
+  .quotes{display:grid;grid-template-columns:1fr 1fr;gap:1.3rem}
+  .quote{background:var(--soft);border-left:5px solid var(--sky);border-radius:0 10px 10px 0;padding:1.25rem 1.4rem}
+  .quote .q{font-style:italic;font-size:.94rem;line-height:1.55;color:var(--slate)}
+  .quote .a{font-family:'Poppins';font-weight:700;font-size:.85rem;color:var(--mist);margin-top:.7rem}
+
+  /* ───── slide 8: tabla líderes ───── */
+  table{width:100%;border-collapse:collapse;font-size:.88rem}
+  thead th{background:var(--navy);color:#fff;font-family:'Poppins';font-weight:600;font-size:.78rem;text-align:left;padding:.85rem 1.1rem}
+  thead th:first-child{border-radius:8px 0 0 0}
+  thead th:last-child{border-radius:0 8px 0 0}
+  tbody td{padding:.8rem 1.1rem;border-bottom:1px solid var(--line);color:var(--slate)}
+  tbody tr:nth-child(even){background:var(--soft)}
+  .stars{color:var(--gold);letter-spacing:1px}
+  .tbl-note{font-size:.82rem;color:var(--mist);margin-top:.9rem}
+  .tbl-note::before{content:"* "}
+
+  /* ───── slide 9: conclusiones (dark) ───── */
+  .concl{display:grid;grid-template-columns:1fr 1fr;gap:2.6rem}
+  .concl h3{font-family:'Poppins';font-weight:700;color:var(--sky);font-size:1.2rem;margin-bottom:.85rem}
+  .concl p{font-size:.94rem;line-height:1.6;color:#c7d2de}
+  .meta-box{background:rgba(28,169,232,.1);border-left:5px solid var(--sky);border-radius:0 10px 10px 0;padding:1rem 1.25rem;margin-top:1.2rem}
+  .meta-box .mt{font-family:'Poppins';font-weight:700;color:var(--sky);font-size:.92rem;margin-bottom:.3rem}
+  .meta-box .md{font-size:.88rem;color:#9fb0c0;line-height:1.5}
+  .steps{list-style:none;display:flex;flex-direction:column;gap:1rem}
+  .steps li{display:flex;gap:.7rem;font-size:.92rem;line-height:1.5;color:#c7d2de}
+  .steps li .sq{width:7px;height:7px;background:var(--sky);border-radius:2px;margin-top:.46rem;flex-shrink:0}
+  .steps li b{font-family:'Poppins';color:#fff}
+
+  /* ───── slide 10: cierre ───── */
+  .close{text-align:center;padding:3.6rem 2.8rem}
+  .close .check{width:78px;height:78px;background:var(--green);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;font-size:2.3rem;color:#fff}
+  .close h1{font-size:2.5rem;font-weight:800;color:var(--navy);margin-bottom:.6rem}
+  .close .sub{font-size:1.02rem;color:var(--slate);max-width:620px;margin:0 auto}
+  .close .hint{border:1.5px dashed var(--line);border-radius:11px;padding:1.2rem 2rem;max-width:480px;margin:2rem auto 0}
+  .close .hint .ht{font-family:'Poppins';font-weight:700;font-size:.92rem;color:var(--navy)}
+  .close .hint .hd{font-size:.9rem;color:var(--slate);margin-top:.3rem}
+  .close .hint code{background:var(--soft);padding:.1rem .4rem;border-radius:4px;font-size:.85rem}
+
+  .chart-wrap{position:relative}
+  canvas{max-width:100%}
+  .empty-msg{text-align:center;color:var(--mist);font-style:italic;padding:2.5rem 0;font-size:.92rem}
+
+  /* ───────── MODOS ───────── */
+  body.mode-interactive .only-print{display:none}
+  body.mode-report .filters{display:none}
+  /* en modo interactivo, las slides se ven como tarjetas; en reporte, como hojas */
+  body.mode-report .slide{box-shadow:none;border-radius:0;border:none;margin-bottom:0}
+
+  /* ───────── IMPRESIÓN ───────── */
+  @media print{
+    @page{size:A4 landscape;margin:0}
+    .topbar,.filters,.no-print{display:none!important}
+    body{background:#fff}
+    .deck{max-width:100%;margin:0;padding:0}
+    .slide{
+      box-shadow:none;border:none;border-radius:0;margin:0;
+      width:297mm;min-height:209mm;padding:18mm 20mm;
+      page-break-after:always;page-break-inside:avoid;display:flex;flex-direction:column;justify-content:center;
+    }
+    .slide.cover,.slide.close{justify-content:center}
+    .slide:last-child{page-break-after:auto}
+    .chart-wrap canvas{max-height:340px}
+  }
+
+  @media(max-width:860px){
+    .slide{padding:1.8rem 1.4rem}
+    .kpi-row,.comp-row{grid-template-columns:1fr 1fr}
+    .split,.concl,.quotes{grid-template-columns:1fr}
+    .cover h1{font-size:2rem}
+  }
+</style>
+</head>
+<body class="mode-interactive">
+
+<!-- ════════ TOP BAR (web) ════════ -->
+<div class="topbar no-print">
+  <div class="brand"><span class="dot"></span> P.A. FONTUR · Informe de Satisfacción</div>
+  <div class="actions">
+    <button class="tb-btn ghost" id="btnInteractive" onclick="setMode('interactive')">⚡ Modo Interactivo</button>
+    <button class="tb-btn ghost" id="btnReport" onclick="setMode('report')">📑 Vista Informe</button>
+    <button class="tb-btn pdf" onclick="window.print()">⬇ Descargar PDF</button>
+  </div>
+</div>
+
+<!-- ════════ FILTROS (web, modo interactivo) ════════ -->
+<div class="filters no-print">
+  <div class="fg">
+    <label>Tipo de Proponente</label>
+    <select id="fTipo" onchange="applyFilters()"><option value="">Todos</option></select>
+  </div>
+  <div class="fg">
+    <label>Línea Estratégica</label>
+    <select id="fLinea" onchange="applyFilters()"><option value="">Todas</option></select>
+  </div>
+  <div class="fg">
+    <label>Fase del Acompañamiento</label>
+    <select id="fMomento" onchange="applyFilters()"><option value="">Todas</option></select>
+  </div>
+  <button class="f-reset" onclick="resetFilters()">↺ Limpiar filtros</button>
+  <div class="f-tag">Mostrando <b id="filterCount">17</b> de 17 registros</div>
+</div>
+
+<!-- ════════ DECK ════════ -->
+<div class="deck">
+
+  <!-- ───── SLIDE 1 · PORTADA ───── -->
+  <section class="slide cover">
+    <div class="circle"></div>
+    <div class="kicker">Informe de Gestión de Calidad</div>
+    <h1>Análisis de Satisfacción<br>Asistencia Técnica FONTUR</h1>
+    <div class="rule"></div>
+    <div class="sub">Análisis de <b id="coverN">17</b> registros de proponentes y entidades territoriales</div>
+    <div class="prep">Preparado para: Equipo de Coordinación Técnica &nbsp;•&nbsp; I Trimestre 2026</div>
+  </section>
+
+  <!-- ───── SLIDE 2 · INDICADORES GENERALES ───── -->
+  <section class="slide">
+    <div class="slide-h"><span class="bar"></span><h2>Indicadores Generales del Proceso</h2></div>
+    <div class="kpi-row">
+      <div class="kpi-box"><div class="v" id="kpiTotal">17</div><div class="l">Respuestas Totales</div></div>
+      <div class="kpi-box"><div class="v" id="kpiSat">5.0</div><div class="l">Satisfacción Global</div></div>
+      <div class="kpi-box"><div class="v" id="kpiDur">8m 41s</div><div class="l">Duración Promedio</div></div>
+    </div>
+    <div class="note" id="kpiNote">Los datos reflejan una percepción de valor consistente por parte de los proponentes durante el primer trimestre.</div>
+  </section>
+
+  <!-- ───── SLIDE 3 · DISTRIBUCIÓN POR TIPO DE PROPONENTE ───── -->
+  <section class="slide">
+    <div class="slide-h"><span class="bar"></span><h2>Distribución por Tipo de Proponente</h2></div>
+    <div class="split">
+      <div class="barlist" id="tipoBarList"></div>
+      <div class="donut-card">
+        <h4>Segmento Clave</h4>
+        <div class="chart-wrap"><canvas id="chTipoDonut" height="220"></canvas></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── SLIDE 4 · FASES DEL ACOMPAÑAMIENTO ───── -->
+  <section class="slide">
+    <div class="slide-h"><span class="bar"></span><h2>Fases del Acompañamiento Recibido</h2></div>
+    <div class="split">
+      <div class="phase-hero">
+        <div class="ph-t" id="phaseTopName">Antes de la Radicación</div>
+        <div class="ph-d" id="phaseTopDesc">Es la fase más solicitada, lo que permite una asesoría preventiva orientada a reducir devoluciones de proyectos.</div>
+        <div class="ph-big" id="phaseTopPct">76%</div>
+      </div>
+      <div class="barlist" id="faseBarList"></div>
+    </div>
+  </section>
+
+  <!-- ───── SLIDE 5 · COMPETENCIAS TÉCNICAS ───── -->
+  <section class="slide">
+    <div class="slide-h"><span class="bar"></span><h2>Evaluación de Competencias Técnicas</h2></div>
+    <div class="comp-row" id="compRow"></div>
+    <div class="analysis-box" id="compAnalysis"></div>
+  </section>
+
+  <!-- ───── SLIDE 6 · ÁREAS DE MEJORA ───── -->
+  <section class="slide">
+    <div class="slide-h"><span class="bar"></span><h2>Principales Áreas de Mejora Identificadas</h2></div>
+    <div class="split">
+      <div class="improve-list" id="improveList"></div>
+      <div class="priority-card">
+        <h4>Prioridad de Acción</h4>
+        <div id="priorityBars"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── SLIDE 7 · VOCES DE LOS PROPONENTES ───── -->
+  <section class="slide">
+    <div class="slide-h"><span class="bar"></span><h2>Voces de los Proponentes (Feedback Cualitativo)</h2></div>
+    <div class="quotes" id="quotesGrid"></div>
+  </section>
+
+  <!-- ───── SLIDE 8 · LÍDERES DE ASISTENCIA TÉCNICA ───── -->
+  <section class="slide">
+    <div class="slide-h"><span class="bar"></span><h2>Líderes de Asistencia Técnica (Menciones Destacadas)</h2></div>
+    <table>
+      <thead><tr><th>Nombre del Profesional</th><th>Principales Entidades / Proponentes</th><th>Valoración Percibida</th></tr></thead>
+      <tbody id="leadersBody"></tbody>
+    </table>
+    <div class="tbl-note">Basado en la frecuencia de mención y la valoración promedio de atributos asociada a cada profesional en la encuesta.</div>
+  </section>
+
+  <!-- ───── SLIDE 9 · CONCLUSIONES Y PLAN DE ACCIÓN ───── -->
+  <section class="slide dark">
+    <div class="slide-h"><span class="bar"></span><h2>Conclusiones y Plan de Acción</h2></div>
+    <div class="concl">
+      <div>
+        <h3>Resumen Ejecutivo</h3>
+        <p id="execSummary"></p>
+        <div class="meta-box">
+          <div class="mt">Meta I Trimestre 2026</div>
+          <div class="md" id="metaText">Digitalizar las guías de radicación y reforzar la fase de devolución para sostener los niveles de satisfacción observados.</div>
+        </div>
+      </div>
+      <div>
+        <h3>Próximos Pasos</h3>
+        <ul class="steps">
+          <li><span class="sq"></span><span><b>Estandarización:</b> crear un banco de ejemplos por línea estratégica (Competitividad vs. Promoción y Mercadeo).</span></li>
+          <li><span class="sq"></span><span><b>Optimización:</b> implementar un sistema de triaje para asignación de asesores en tiempos más cortos.</span></li>
+          <li><span class="sq"></span><span><b>Formación:</b> talleres grupales para entidades territoriales sobre diligenciamiento de fichas y requisitos.</span></li>
+          <li><span class="sq"></span><span><b>Calidad del dato:</b> depurar registros de prueba e incompletos para mejorar la trazabilidad de futuras mediciones.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ───── SLIDE 10 · CIERRE ───── -->
+  <section class="slide close">
+    <div class="check">✓</div>
+    <h1>Informe Finalizado</h1>
+    <div class="sub">Este documento se genera automáticamente a partir de los datos de la encuesta del I Trimestre 2026, conservando el esquema visual de informes anteriores.</div>
+    <div class="hint no-print">
+      <div class="ht">Para imprimir o exportar</div>
+      <div class="hd">Use el botón <b>Descargar PDF</b> o presione <code>Ctrl + P</code> y seleccione "Guardar como PDF" (orientación horizontal).</div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════════
+   DATOS — 17 registros reales extraídos del archivo .xlsx
+   Encuesta de Satisfacción · Asistencia Técnica · I Trim 2026
+   ══════════════════════════════════════════════════════════════ */
+const RAW = [
+  {"id":142,"duracion_min":2.2,"momento":"Después de radicado el proyecto","satisfaccion":5,"utilidad":"Muy útil","nps":1,"tipo":"Gremio","linea":"Mejoramiento de la competitividad turística","proponente":"FENALCO RISARALDA","profesional":"Katherine Alfonso","areas_mejora":"Mayor claridad en la información","comentario":"","oportunidad":1,"claridad":1,"conocimiento":1,"disponibilidad":1,"amabilidad":1},
+  {"id":143,"duracion_min":1.9,"momento":"Antes de la radicación del proyecto","satisfaccion":5,"utilidad":"Muy útil","nps":10,"tipo":"Entidades Territoriales","linea":"Fortalecimiento de la promoción y el mercadeo turístico","proponente":"Alcaldía municipal de Soledad","profesional":"José Nicolás García Oros","areas_mejora":"Mayor claridad en la información","comentario":"Muchas gracias.","oportunidad":5,"claridad":5,"conocimiento":5,"disponibilidad":5,"amabilidad":5},
+  {"id":144,"duracion_min":17.3,"momento":"Antes de la radicación del proyecto","satisfaccion":5,"utilidad":"Útil","nps":8,"tipo":"Entidades Territoriales","linea":"Mejoramiento de la competitividad turística","proponente":"Municipio de Soledad","profesional":"José Nicolás García Oros","areas_mejora":"Mayor claridad; Mayor personalización; Mayor amabilidad","comentario":"","oportunidad":4,"claridad":4,"conocimiento":5,"disponibilidad":5,"amabilidad":5},
+  {"id":145,"duracion_min":3.4,"momento":"Antes de la radicación del proyecto","satisfaccion":5,"utilidad":"Muy útil","nps":10,"tipo":"N/A","linea":"N/A","proponente":"N/A","profesional":"N/A","areas_mejora":"Capacitación más detallada sobre los requisitos","comentario":"Queremos posicionar al municipio como destino turístico.","oportunidad":5,"claridad":5,"conocimiento":5,"disponibilidad":5,"amabilidad":5},
+  {"id":146,"duracion_min":2.0,"momento":"Antes de la radicación del proyecto","satisfaccion":5,"utilidad":"Muy útil","nps":10,"tipo":"Aportantes","linea":"Mejoramiento de la competitividad turística / Fortalecimiento de la promoción","proponente":"Makroeventos Colombia Ltda","profesional":"Adriana Lozano Andrade","areas_mejora":"Capacitación más detallada sobre los requisitos","comentario":"","oportunidad":5,"claridad":5,"conocimiento":5,"disponibilidad":5,"amabilidad":5},
+  {"id":147,"duracion_min":2.0,"momento":"Antes de la radicación del proyecto","satisfaccion":5,"utilidad":"Muy útil","nps":10,"tipo":"Entidades Territoriales","linea":"Mejoramiento de la competitividad turística","proponente":"Alcaldía de Nuquí","profesional":"José Nicolás García Oros","areas_mejora":"Mayor claridad en la información","comentario":"","oportunidad":5,"claridad":5,"conocimiento":5,"disponibilidad":5,"amabilidad":5},
+  {"id":148,"duracion_min":2.8,"momento":"Con la devolución del proyecto","satisfaccion":5,"utilidad":"Muy útil","nps":10,"tipo":"Entidades Territoriales","linea":"Mejoramiento de la competitividad turística","proponente":"Municipio de San Andrés de Tumaco","profesional":"N/A","areas_mejora":"Capacitación más detallada sobre los requisitos","comentario":"","oportunidad":5,"claridad":5,"conocimiento":5,"disponibilidad":5,"amabilidad":5},
+  {"id":149,"duracion_min":3.5,"momento":"Antes de la radicación del proyecto","satisfaccion":5,"utilidad":"Muy útil","nps":10,"tipo":"N/A","linea":"N/A","proponente":"N/A","profesional":"N/A","areas_mejora":"Capacitación más detallada sobre los requisitos","comentario":"","oportunidad":5,"claridad":5,"conocimiento":5,"disponibilidad":5,"amabilidad":5},
+  {"id":150,"duracion_min":1.2,"momento":"Con la devolución del proyecto","satisfaccion":5,"utilidad":"Muy útil","nps":10,"tipo":"Entidades Territoriales","linea":"Mejoramiento de la competitividad turística","proponente":"Municipio de San Andrés de Tumaco","profesional":"Laura Villamizar","areas_mejora":"Capacitación más detallada sobre los requisitos","comentario":"","oportunidad":5,"claridad":5,"conocimiento":5,"disponibilidad":5,"amabilidad":5},
+  {"id":151,"duracion_min":6.7,"momento":"Antes de la radicación del proyecto","satisfaccion":5,"utilidad":"Muy útil","nps":10,"tipo":"Entidades Territoriales","linea":"Fortalecimiento de la promoción y el mercadeo turístico","proponente":"Municipio de Santa Lucía, Atlántico","profesional":"Sebastián Rojas","areas_mejora":"Ninguna","comentario":"","oportunidad":5,"claridad":5,"conocimiento":5,"disponibilidad":5,"amabilidad":5},
+  {"id":152,"duracion_min":5.2,"momento":"Antes de la radicación del proyecto","satisfaccion":5,"utilidad":"Muy útil","nps":10,"tipo":"Gremio","linea":"Mejoramiento de la competitividad turística","proponente":"Fenalco Bolívar","profesional":"José García Oros","areas_mejora":"Ninguna; reunión de apertura muy productiva","comentario":"","oportunidad":1,"claridad":1,"conocimiento":1,"disponibilidad":1,"amabilidad":1},
+  {"id":153,"duracion_min":2.1,"momento":"Después de radicado el proyecto","satisfaccion":5,"utilidad":"Muy útil","nps":10,"tipo":"Entidades Territoriales","linea":"Fortalecimiento de la promoción y el mercadeo turístico","proponente":"Gobernación del Valle del Cauca","profesional":"Diana Catalina Sabogal Navas","areas_mejora":"Mejora en los tiempos de respuesta","comentario":"","oportunidad":3,"claridad":5,"conocimiento":5,"disponibilidad":5,"amabilidad":5},
+  {"id":154,"duracion_min":6.4,"momento":"Antes de la radicación del proyecto","satisfaccion":5,"utilidad":"Nada útil","nps":10,"tipo":"Ministerio de Comercio, Industria y Turismo","linea":"Mejoramiento de la competitividad turística","proponente":"Registro de prueba","profesional":"Registro de prueba","areas_mejora":"Capacitación más detallada; Mayor amabilidad","comentario":"Registro de prueba.","oportunidad":5,"claridad":5,"conocimiento":5,"disponibilidad":5,"amabilidad":5},
+  {"id":155,"duracion_min":7.3,"momento":"Antes de la radicación del proyecto","satisfaccion":5,"utilidad":"Muy útil","nps":10,"tipo":"Entidades Territoriales","linea":"Mejoramiento de la competitividad turística","proponente":"Municipio de Yondó, Antioquia","profesional":"Mónica Liliana Forero Martínez","areas_mejora":"Ampliar el espacio de atención","comentario":"Fue muy oportuno el acompañamiento para nuestro proceso.","oportunidad":5,"claridad":5,"conocimiento":5,"disponibilidad":5,"amabilidad":5},
+  {"id":156,"duracion_min":8.9,"momento":"Antes de la radicación del proyecto","satisfaccion":5,"utilidad":"Útil","nps":10,"tipo":"Entidades Territoriales","linea":"Mejoramiento de la competitividad turística","proponente":"Municipio de Yondó, Antioquia","profesional":"Mónica Liliana Forero","areas_mejora":"Ampliar las mesas de atención","comentario":"Estos encuentros han sido muy buenos para nosotros; hemos avanzado en el conocimiento de las fichas.","oportunidad":5,"claridad":5,"conocimiento":5,"disponibilidad":5,"amabilidad":5},
+  {"id":157,"duracion_min":71.7,"momento":"Antes de la radicación del proyecto","satisfaccion":5,"utilidad":"Útil","nps":9,"tipo":"Gremio","linea":"Fortalecimiento de la promoción y el mercadeo turístico","proponente":"Fenalco Bolívar","profesional":"Daniela Suárez","areas_mejora":"Sin observación","comentario":"Asesoría oportuna y muy bien orientada.","oportunidad":5,"claridad":5,"conocimiento":5,"disponibilidad":5,"amabilidad":5},
+  {"id":158,"duracion_min":3.1,"momento":"Antes de la radicación del proyecto","satisfaccion":5,"utilidad":"Muy útil","nps":10,"tipo":"Entidades Territoriales","linea":"Mejoramiento de la competitividad turística","proponente":"Gobernación del Valle del Cauca","profesional":"José Nicolás García Oros","areas_mejora":"Mejora en los tiempos de respuesta","comentario":"","oportunidad":5,"claridad":5,"conocimiento":5,"disponibilidad":5,"amabilidad":5}
+];
+
+/* ─── paleta ─── */
+const C = {navy:'#16243d',sky:'#1ca9e8',slate:'#475569',green:'#22b07d',amber:'#f5a623',red:'#e8503a',gold:'#f6c544'};
+const charts = {};
+const ATTRS = [
+  {k:'conocimiento',l:'Conocimiento',ic:'🎓'},
+  {k:'amabilidad',l:'Amabilidad',ic:'💙'},
+  {k:'claridad',l:'Claridad',ic:'💬'},
+  {k:'disponibilidad',l:'Disponibilidad',ic:'📅'},
+  {k:'oportunidad',l:'Oportunidad',ic:'⏱️'}
+];
+
+/* ─── helpers ─── */
+const avg = (arr,f)=>{const v=arr.map(r=>r[f]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b,0)/v.length:0;};
+const countBy = (arr,f)=>{const m={};arr.forEach(r=>{const k=r[f]||'N/A';m[k]=(m[k]||0)+1;});return m;};
+const pct = (v,t)=>t>0?Math.round(v/t*100):0;
+function destroy(id){if(charts[id]){charts[id].destroy();delete charts[id];}}
+function fmtDur(min){const t=Math.round(min*60);const m=Math.floor(t/60);const s=t%60;return m+'m '+s+'s';}
+
+/* ─── filtros ─── */
+function uniq(f){return [...new Set(RAW.map(r=>r[f]).filter(v=>v&&v!=='N/A'))].sort();}
+function fillSel(id,vals){const s=document.getElementById(id);vals.forEach(v=>{const o=document.createElement('option');o.value=v;o.textContent=v;s.appendChild(o);});}
+fillSel('fTipo',uniq('tipo'));
+fillSel('fLinea',uniq('linea'));
+fillSel('fMomento',uniq('momento'));
+function getFiltered(){
+  const t=fTipo.value,l=fLinea.value,m=fMomento.value;
+  return RAW.filter(r=>(!t||r.tipo===t)&&(!l||r.linea===l)&&(!m||r.momento===m));
+}
+function resetFilters(){fTipo.value='';fLinea.value='';fMomento.value='';applyFilters();}
+function applyFilters(){render(getFiltered());}
+
+/* ══════════════ RENDER PRINCIPAL ══════════════ */
+function render(data){
+  const n = data.length;
+  document.getElementById('filterCount').textContent = n;
+  document.getElementById('coverN').textContent = n;
+
+  /* ── SLIDE 2 · KPIs ── */
+  document.getElementById('kpiTotal').textContent = n;
+  document.getElementById('kpiSat').textContent = n?avg(data,'satisfaccion').toFixed(1):'—';
+  document.getElementById('kpiDur').textContent = n?fmtDur(avg(data,'duracion_min')):'—';
+  const npsAvg = n?avg(data,'nps').toFixed(1):'—';
+  document.getElementById('kpiNote').textContent =
+    n? `Sobre ${n} respuestas procesadas, la satisfacción global se ubica en ${avg(data,'satisfaccion').toFixed(1)}/5 y el índice de recomendación promedio (NPS) en ${npsAvg}/10.`
+     : 'No hay registros para los filtros seleccionados.';
+
+  /* ── SLIDE 3 · TIPO DE PROPONENTE ── */
+  const tipoCount = countBy(data,'tipo');
+  const tipoSorted = Object.entries(tipoCount).sort((a,b)=>b[1]-a[1]);
+  const blColors=['c1','c2','c3','c4'];
+  const tbl = document.getElementById('tipoBarList');
+  if(n===0){ tbl.innerHTML='<div class="empty-msg">Sin datos para los filtros seleccionados.</div>'; }
+  else{
+    tbl.innerHTML = tipoSorted.map((e,i)=>{
+      const p=pct(e[1],n);
+      return `<div class="item">
+        <div class="top"><span>${e[0]}</span><span class="pct">${p}%</span></div>
+        <div class="track"><div class="fill ${blColors[i%4]}" style="width:${Math.max(p,7)}%">${e[1]} ${e[1]===1?'caso':'casos'}</div></div>
+      </div>`;
+    }).join('');
+  }
+  /* donut segmento clave: público vs no público */
+  const publicTypes = ['Entidades Territoriales','Ministerio de Comercio, Industria y Turismo'];
+  const pub = data.filter(r=>publicTypes.includes(r.tipo)).length;
+  const noPub = n - pub;
+  destroy('chTipoDonut');
+  if(n>0){
+    const pubLabel = pct(pub,n)+'%';
+    const centerPlugin = {
+      id:'donutCenter',
+      afterDraw(chart){
+        const {ctx,chartArea}=chart;
+        if(!chartArea) return;
+        const cx=(chartArea.left+chartArea.right)/2;
+        const cy=(chartArea.top+chartArea.bottom)/2;
+        ctx.save();
+        ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillStyle=C.navy; ctx.font='700 28px Poppins, sans-serif';
+        ctx.fillText(pubLabel,cx,cy-9);
+        ctx.fillStyle=C.slate; ctx.font='600 11px Poppins, sans-serif';
+        ctx.fillText('Sector Público',cx,cy+16);
+        ctx.restore();
+      }
+    };
+    charts['chTipoDonut'] = new Chart(document.getElementById('chTipoDonut'),{
+      type:'doughnut',
+      data:{labels:['Sector Público','Otros (Gremios, Aportantes, N/A)'],
+        datasets:[{data:[pub,noPub],backgroundColor:[C.sky,'#cdd9e4'],borderWidth:3,borderColor:'#fff'}]},
+      options:{cutout:'68%',plugins:{
+        legend:{display:false},
+        datalabels:{display:false},
+        tooltip:{callbacks:{label:c=>` ${c.label}: ${c.parsed} (${pct(c.parsed,n)}%)`}}
+      }},
+      plugins:[centerPlugin]
+    });
+  }
+
+  /* ── SLIDE 4 · FASES ── */
+  const faseCount = countBy(data,'momento');
+  const faseSorted = Object.entries(faseCount).sort((a,b)=>b[1]-a[1]);
+  const fbl = document.getElementById('faseBarList');
+  if(n===0){ fbl.innerHTML='<div class="empty-msg">Sin datos.</div>'; }
+  else{
+    fbl.innerHTML = faseSorted.map((e,i)=>{
+      const p=pct(e[1],n);
+      return `<div class="item">
+        <div class="top"><span>${e[0]}</span><span class="pct">${p}%</span></div>
+        <div class="track"><div class="fill ${blColors[i%4]}" style="width:${Math.max(p,7)}%">${e[1]} ${e[1]===1?'respuesta':'respuestas'}</div></div>
+      </div>`;
+    }).join('');
+    const top = faseSorted[0];
+    document.getElementById('phaseTopName').textContent = top[0];
+    document.getElementById('phaseTopPct').textContent = pct(top[1],n)+'%';
+    document.getElementById('phaseTopDesc').textContent =
+      `Es la fase más solicitada (${pct(top[1],n)}% · ${top[1]} de ${n} respuestas), lo que evidencia una orientación predominantemente preventiva del acompañamiento.`;
+  }
+
+  /* ── SLIDE 5 · COMPETENCIAS TÉCNICAS ── */
+  const compRow = document.getElementById('compRow');
+  const attrAvgs = {};
+  ATTRS.forEach(a=>attrAvgs[a.k]=avg(data,a.k));
+  /* mostrar las 4 primeras tarjetas como el informe original */
+  compRow.innerHTML = ATTRS.slice(0,4).map(a=>`
+    <div class="comp-card">
+      <div class="ic">${a.ic}</div>
+      <div class="v">${n?attrAvgs[a.k].toFixed(2):'—'}</div>
+      <div class="l">${a.l}</div>
+    </div>`).join('');
+  if(n>0){
+    const ranked = ATTRS.map(a=>({...a,v:attrAvgs[a.k]})).sort((x,y)=>y.v-x.v);
+    const best=ranked[0], worst=ranked[ranked.length-1];
+    document.getElementById('compAnalysis').innerHTML =
+      `<b>Análisis:</b> Los proponentes valoran de forma más alta el atributo de <b>${best.l.toLowerCase()}</b> (${best.v.toFixed(2)}/5), mientras que <b>${worst.l.toLowerCase()}</b> registra el promedio más bajo (${worst.v.toFixed(2)}/5), constituyéndose en el punto con mayor margen de mejora. La brecha entre ambos extremos es de ${(best.v-worst.v).toFixed(2)} puntos.`;
+  } else {
+    document.getElementById('compAnalysis').innerHTML = '<b>Análisis:</b> Sin datos para los filtros seleccionados.';
+  }
+
+  /* ── SLIDE 6 · ÁREAS DE MEJORA ── */
+  const mejoraTokens = {};
+  data.forEach(r=>{
+    if(!r.areas_mejora||r.areas_mejora==='N/A') return;
+    r.areas_mejora.split(';').forEach(t=>{
+      t=t.trim(); if(!t||/^ningun/i.test(t)||/sin observ/i.test(t)) return;
+      const key = t.charAt(0).toUpperCase()+t.slice(1);
+      mejoraTokens[key]=(mejoraTokens[key]||0)+1;
+    });
+  });
+  const mejoraSorted = Object.entries(mejoraTokens).sort((a,b)=>b[1]-a[1]);
+  const totalMenciones = mejoraSorted.reduce((s,e)=>s+e[1],0);
+  const icons=['❗','🕒','👥⚙️','📋','🔧'];
+  const improveEl = document.getElementById('improveList');
+  if(mejoraSorted.length===0){
+    improveEl.innerHTML='<div class="empty-msg">No se registran áreas de mejora para esta selección.</div>';
+  } else {
+    improveEl.innerHTML = mejoraSorted.slice(0,4).map((e,i)=>`
+      <div class="row">
+        <span class="ic">${icons[i]||'•'}</span>
+        <span class="tx"><b>${e[0]}:</b> mencionada en ${e[1]} ${e[1]===1?'ocasión':'ocasiones'} (${pct(e[1],totalMenciones)}% de las menciones de mejora).</span>
+      </div>`).join('');
+  }
+  /* prioridad de acción: top 3 mapeadas */
+  const prioColors=[C.red,C.amber,C.sky];
+  const prioEl = document.getElementById('priorityBars');
+  if(mejoraSorted.length>0){
+    const top3 = mejoraSorted.slice(0,3);
+    const maxV = top3[0][1];
+    prioEl.innerHTML = top3.map((e,i)=>{
+      const w = 45 + (e[1]/maxV)*55;
+      const short = e[0].length>26 ? e[0].slice(0,24)+'…' : e[0];
+      return `<div class="prio-bar" style="background:${prioColors[i]};width:${w}%">${short}</div>`;
+    }).join('');
+  } else {
+    prioEl.innerHTML='<div class="empty-msg" style="padding:1rem 0">Sin prioridades.</div>';
+  }
+
+  /* ── SLIDE 7 · VOCES (feedback cualitativo) ── */
+  const withComments = data.filter(r=>r.comentario && r.comentario.trim().length>8);
+  const qg = document.getElementById('quotesGrid');
+  if(withComments.length===0){
+    qg.innerHTML='<div class="empty-msg" style="grid-column:1/-1">No se registran comentarios cualitativos para esta selección.</div>';
+  } else {
+    qg.innerHTML = withComments.slice(0,4).map(r=>`
+      <div class="quote">
+        <div class="q">"${r.comentario}"</div>
+        <div class="a">— ${r.proponente!=='N/A'?r.proponente:'Proponente no identificado'}</div>
+      </div>`).join('');
+  }
+
+  /* ── SLIDE 8 · LÍDERES DE ASISTENCIA TÉCNICA ── */
+  const profMap = {};
+  data.forEach(r=>{
+    if(!r.profesional||r.profesional==='N/A'||/prueba/i.test(r.profesional)) return;
+    /* normalizar nombre */
+    const name = r.profesional.trim();
+    if(!profMap[name]) profMap[name]={count:0,sum:0,props:new Set()};
+    profMap[name].count++;
+    profMap[name].sum += (r.oportunidad+r.claridad+r.conocimiento+r.disponibilidad+r.amabilidad)/5;
+    if(r.proponente!=='N/A') profMap[name].props.add(r.proponente);
+  });
+  const leaders = Object.entries(profMap)
+    .map(([name,d])=>({name,count:d.count,score:d.sum/d.count,props:[...d.props]}))
+    .sort((a,b)=>b.count-a.count || b.score-a.score)
+    .slice(0,5);
+  const lb = document.getElementById('leadersBody');
+  if(leaders.length===0){
+    lb.innerHTML='<tr><td colspan="3" class="empty-msg">Sin profesionales registrados para esta selección.</td></tr>';
+  } else {
+    lb.innerHTML = leaders.map(p=>{
+      const full = Math.round(p.score);
+      const stars = '★'.repeat(full)+'☆'.repeat(5-full);
+      const label = p.score>=4.8?'Sobresaliente':p.score>=4.4?'Excelente':p.score>=3.5?'Muy Buena':p.score>=2.5?'Aceptable':'Por mejorar';
+      const props = p.props.slice(0,2).join(', ') + (p.props.length>2?` (+${p.props.length-2})`:'') || '—';
+      return `<tr>
+        <td><b style="font-family:Poppins;color:${C.navy}">${p.name}</b><br><span style="font-size:.78rem;color:${C.slate}">${p.count} ${p.count===1?'mención':'menciones'}</span></td>
+        <td>${props}</td>
+        <td><span class="stars">${stars}</span> &nbsp;(${label} · ${p.score.toFixed(2)})</td>
+      </tr>`;
+    }).join('');
+  }
+
+  /* ── SLIDE 9 · RESUMEN EJECUTIVO ── */
+  if(n>0){
+    const sat = avg(data,'satisfaccion').toFixed(1);
+    const pubPct = pct(pub,n);
+    const topFase = Object.entries(faseCount).sort((a,b)=>b[1]-a[1])[0];
+    document.getElementById('execSummary').innerHTML =
+      `El servicio de asistencia técnica de FONTUR mantiene una satisfacción global de <b style="color:#fff">${sat}/5</b> sobre ${n} respuestas del I Trimestre 2026. El <b style="color:#fff">${pubPct}%</b> de los proponentes corresponde al sector público, y la fase "<b style="color:#fff">${topFase[0]}</b>" concentra el ${pct(topFase[1],n)}% de los acompañamientos, confirmando un rol predominantemente preventivo del programa.`;
+  } else {
+    document.getElementById('execSummary').textContent = 'Sin datos para los filtros seleccionados.';
+  }
+}
+
+
+
+/* ─── modo ─── */
+function setMode(mode){
+  document.body.className = 'mode-'+mode;
+  const bi=document.getElementById('btnInteractive'), br=document.getElementById('btnReport');
+  if(mode==='interactive'){bi.className='tb-btn primary';br.className='tb-btn ghost';}
+  else{bi.className='tb-btn ghost';br.className='tb-btn primary';
+    resetFilters(); /* el informe siempre muestra el total */
+  }
+}
+
+/* ─── init ─── */
+window.addEventListener('DOMContentLoaded',()=>{
+  if(window.ChartDataLabels) Chart.register(window.ChartDataLabels);
+  Chart.defaults.font.family = 'Nunito Sans';
+  render(RAW);
+  setMode('interactive');
+});
+window.addEventListener('beforeprint',()=>{ render(getFiltered()); });
+</script>
+</body>
+</html>
